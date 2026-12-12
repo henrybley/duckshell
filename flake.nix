@@ -4,16 +4,12 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-utils.url = "github:numtide/flake-utils";
-    quickshell = {
-      url = "github:quickshell-mirror/quickshell";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # quickshell input removed: using pkgs.quickshell from nixpkgs instead
   };
 
   outputs =
-    { self, nixpkgs, flake-utils, quickshell }:
+    { self, nixpkgs, flake-utils }:   # <- quickshell removed here
     {
-      # System-independent, so it lives outside eachSystem
       homeManagerModules.default =
         { config, pkgs, ... }:
         {
@@ -31,7 +27,7 @@
       system:
       let
         pkgs = import nixpkgs { inherit system; };
-        qs = quickshell.packages.${system}.default;
+        qs = pkgs.quickshell;           # <- was quickshell.packages.${system}.default
       in
       {
         packages = rec {
